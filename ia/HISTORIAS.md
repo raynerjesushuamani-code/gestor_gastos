@@ -99,18 +99,18 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita una opción para eliminar permanentemente su cuenta y todos sus datos, con un período de gracia de 30 días para poder revertir la acción.
 
 ### Tareas pendientes
-- Ubicar opción "Eliminar cuenta" en Ajustes → Privacidad con identificación clara
-- Desarrollar pantalla de advertencia con texto de irreversibilidad y listado de datos a eliminar
-- Implementar campo de confirmación con contraseña actual para evitar eliminaciones accidentales
-- Desarrollar mensaje de error para contraseña incorrecta
-- Implementar período de gracia de 30 días con posibilidad de restaurar la cuenta iniciando sesión
-- Desarrollar envío de correo de notificación de gracia con fecha de eliminación programada
-- Programar eliminación definitiva de todos los datos tras los 30 días de gracia
-- Implementar registro anónimo en BD con email (hash), fecha de baja y motivo opcional
-- Desarrollar cancelación automática de eliminación al iniciar sesión en período de gracia con correo de confirmación
-- Implementar mensaje final "Tu cuenta se eliminará en 30 días. Recibirás un correo de confirmación"
+- [x] Ubicar opción "Eliminar cuenta" en Ajustes → Privacidad con identificación clara
+- [x] Desarrollar pantalla de advertencia con texto de irreversibilidad y listado de datos a eliminar
+- [x] Implementar campo de confirmación con contraseña actual para evitar eliminaciones accidentales
+- [x] Desarrollar mensaje de error para contraseña incorrecta
+- [x] Implementar período de gracia de 30 días con posibilidad de restaurar la cuenta iniciando sesión
+- [x] Desarrollar envío de correo de notificación de gracia con fecha de eliminación programada
+- [x] Programar eliminación definitiva de todos los datos tras los 30 días de gracia
+- [x] Implementar registro anónimo en BD con email (hash), fecha de baja y motivo opcional
+- [x] Desarrollar cancelación automática de eliminación al iniciar sesión en período de gracia con correo de confirmación
+- [x] Implementar mensaje final "Tu cuenta se eliminará en 30 días. Recibirás un correo de confirmación"
 
-***Estado***: Pendiente
+***Estado***: Completa
 
 ---
 

@@ -1,6 +1,7 @@
 import reflex as rx
 
 from gestor_gastos.states.login import LoginState
+from gestor_gastos.states.ajustes import AjustesState
 from gestor_gastos.components.styles import (
     COLOR_PRIMARY,
     COLOR_PRIMARY_HOVER,
@@ -59,9 +60,18 @@ def sidebar():
                 padding="0 12px",
             ),
             rx.spacer(),
-            rx.box(
-                rx.text("Cuenta", font_size="11px", font_weight="600", color=COLOR_TEXT_MUTED, text_transform="uppercase", letter_spacing="1px", mb="8px"),
-                sidebar_item("\u2699\ufe0f", "Ajustes"),
+                rx.box(
+                    rx.text("Cuenta", font_size="11px", font_weight="600", color=COLOR_TEXT_MUTED, text_transform="uppercase", letter_spacing="1px", mb="8px"),
+                    rx.flex(
+                        rx.text("\u2699\ufe0f", font_size="20px"),
+                        rx.text("Ajustes", font_size="14px"),
+                        direction="row", align="center", gap="3",
+                        padding="12px 20px", border_radius="10px",
+                        cursor="pointer",
+                        _hover={"bg": f"{COLOR_PRIMARY}08"},
+                        on_click=AjustesState.ir_a_ajustes,
+                        width="100%",
+                    ),
                 rx.flex(
                     rx.text("\U0001f6aa", font_size="20px"),
                     rx.text("Cerrar sesión", font_size="14px"),

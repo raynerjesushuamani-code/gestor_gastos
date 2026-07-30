@@ -17,7 +17,9 @@ from gestor_gastos.pages.dashboard import dashboard
 from gestor_gastos.pages.index import index
 from gestor_gastos.pages.recuperar import recuperar
 from gestor_gastos.pages.restablecer import restablecer
+from gestor_gastos.pages.ajustes import ajustes
 from gestor_gastos.states.login import LoginState
+from gestor_gastos.states.ajustes import AjustesState
 
 
 app = rx.App()
@@ -27,3 +29,4 @@ app.add_page(login, route="/login", title="Iniciar sesión - Gestor de Gastos")
 app.add_page(dashboard, route="/dashboard", title="Dashboard - Gestor de Gastos", on_load=LoginState.check_auth)
 app.add_page(recuperar, route="/recuperar", title="Recuperar contraseña - Gestor de Gastos")
 app.add_page(restablecer, route="/restablecer", title="Restablecer contraseña - Gestor de Gastos")
+app.add_page(ajustes, route="/ajustes", title="Ajustes - Gestor de Gastos", on_load=LoginState.check_auth)

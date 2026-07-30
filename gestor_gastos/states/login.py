@@ -154,6 +154,32 @@ class LoginState(rx.State):
                     yield
                     return
 
+                if not user.activo and user.fecha_baja is not None:
+                    try:
+                        from datetime import datetime
+                        fecha = datetime.fromisoformat(user.fecha_baja)
+                        if fecha <= datetime.now():
+                            self.error_general = (
+                                "Tu cuenta fue eliminada permanentemente. "
+                                "Si deseas usar la aplicación nuevamente, crea una cuenta nueva."
+                            )
+                            self.loading = False
+                            yield
+                            return
+                    except (ValueError, TypeError):
+                        pass
+
+                if user.fecha_baja is not None:
+                    try:
+                        from datetime import datetime
+                        fecha = datetime.fromisoformat(user.fecha_baja)
+                        if fecha > datetime.now():
+                            user.activo = True
+                            user.fecha_baja = None
+                            session.commit()
+                    except (ValueError, TypeError):
+                        pass
+
                 self.is_authenticated = True
                 self.user_email = self.email
                 self.user_id = user.id
