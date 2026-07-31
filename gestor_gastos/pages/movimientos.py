@@ -597,6 +597,14 @@ def item_movimiento(m):
                 on_click=MovimientoState.abrir_edicion(m["id"]),
                 aria_label="Editar movimiento",
             ),
+            rx.box(
+                rx.text("\U0001f5d1\ufe0f", font_size="15px"),
+                padding="6px", border_radius="8px",
+                cursor="pointer",
+                _hover={"bg": f"{COLOR_ERROR}10"},
+                on_click=MovimientoState.pedir_eliminacion(m["id"]),
+                aria_label="Eliminar movimiento",
+            ),
             rx.text(
                 rx.cond(
                     m["tipo"] == "gasto",
@@ -779,6 +787,15 @@ def detalle_dialog():
                             rx.text("\U0001f501 Ingreso recurrente", font_size="14px", color=COLOR_SECONDARY),
                         ),
                     ),
+                    rx.button(
+                        "\U0001f5d1\ufe0f  Eliminar",
+                        on_click=MovimientoState.pedir_eliminacion(MovimientoState.detalle_actual["id"]),
+                        width="100%", height="44px", font_size="14px", font_weight="600",
+                        border_radius="10px", bg=COLOR_BG, color=COLOR_ERROR,
+                        border=f"1px solid {COLOR_ERROR}", cursor="pointer",
+                        _hover={"bg": f"{COLOR_ERROR}10"}, aria_label="Eliminar movimiento",
+                        mt="8px",
+                    ),
                     spacing="3", width="100%", align="stretch",
                 ),
                 bg=COLOR_CARD, border_radius="16px", padding="28px",
@@ -832,6 +849,93 @@ def editar_confirmacion_dialog():
     )
 
 
+def eliminar_confirmacion_dialog():
+    return rx.cond(
+        MovimientoState.mostrar_confirmar_eliminar,
+        rx.box(
+            rx.box(
+                rx.vstack(
+                    rx.text("\U0001f5d1\ufe0f", font_size="40px"),
+                    rx.text("Eliminar movimiento", font_size="20px", font_weight="700", color=COLOR_TEXT),
+                    rx.flex(
+                        rx.text(
+                            rx.cond(
+                                MovimientoState.eliminar_actual["tipo"] == "gasto",
+                                "Gasto",
+                                "Ingreso",
+                            ),
+                            font_size="13px", font_weight="700",
+                            color=rx.cond(
+                                MovimientoState.eliminar_actual["tipo"] == "gasto",
+                                COLOR_ERROR,
+                                COLOR_SECONDARY,
+                            ),
+                        ),
+                        rx.text(
+                            rx.cond(
+                                MovimientoState.eliminar_actual["tipo"] == "gasto",
+                                f"-S/ {MovimientoState.eliminar_actual['monto']:,.2f}",
+                                f"+S/ {MovimientoState.eliminar_actual['monto']:,.2f}",
+                            ),
+                            font_size="16px", font_weight="700", color=COLOR_TEXT,
+                        ),
+                        rx.text(
+                            f"• {MovimientoState.eliminar_actual['fecha']}",
+                            font_size="13px", color=COLOR_TEXT_MUTED,
+                        ),
+                        direction="row", align="center", gap="2",
+                    ),
+                    rx.text(
+                        rx.cond(
+                            MovimientoState.eliminar_actual["concepto"] != "",
+                            MovimientoState.eliminar_actual["concepto"],
+                            "—",
+                        ),
+                        font_size="14px", color=COLOR_TEXT_MUTED, text_align="center",
+                    ),
+                    rx.text(
+                        "\u26a0\ufe0f  Esta acción no se puede deshacer.",
+                        font_size="13px", color="#D97706", text_align="center",
+                    ),
+                    rx.flex(
+                        rx.button("Cancelar",
+                            on_click=MovimientoState.cancelar_eliminacion,
+                            width="50%", height="44px", font_size="14px", font_weight="600",
+                            border_radius="10px", bg=COLOR_BG, color=COLOR_TEXT,
+                            border=f"1px solid {COLOR_BORDER}", cursor="pointer",
+                            _hover={"bg": COLOR_BORDER}, aria_label="Cancelar eliminación",
+                        ),
+                        rx.cond(
+                            MovimientoState.loading,
+                            rx.button(
+                                rx.spinner(color="white", thickness=2),
+                                "  Eliminando...",
+                                width="50%", height="44px", font_size="14px", font_weight="600",
+                                border_radius="10px", bg=COLOR_ERROR, color="white", opacity=0.7,
+                                cursor="not-allowed", disabled=True, aria_label="Eliminando movimiento",
+                            ),
+                            rx.button("Eliminar",
+                                on_click=MovimientoState.confirmar_eliminacion,
+                                width="50%", height="44px", font_size="14px", font_weight="600",
+                                border_radius="10px", bg=COLOR_ERROR, color="white",
+                                border="none", cursor="pointer",
+                                _hover={"opacity": 0.9}, aria_label="Confirmar eliminación",
+                            ),
+                        ),
+                        gap="3", width="100%", mt="8px",
+                    ),
+                    spacing="3", width="100%", align="center",
+                ),
+                bg=COLOR_CARD, border_radius="16px", padding="32px",
+                width="100%", max_width="380px", box_shadow="0 20px 60px rgba(0,0,0,0.15)",
+            ),
+            position="fixed", top="0", left="0", width="100vw", height="100vh",
+            bg="rgba(0,0,0,0.4)", display="flex", align_items="center",
+            justify_content="center", z_index="1000",
+        ),
+    )
+
+
 def denied_access():
     return rx.center(
         rx.vstack(
@@ -860,6 +964,7 @@ def movimientos_page() -> rx.Component:
             logout_dialog(),
             detalle_dialog(),
             editar_confirmacion_dialog(),
+            eliminar_confirmacion_dialog(),
             rx.box(
                 rx.vstack(
                     rx.text("Movimientos", font_size="24px", font_weight="700", color=COLOR_TEXT),

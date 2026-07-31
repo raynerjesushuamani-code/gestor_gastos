@@ -237,18 +237,31 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita poder eliminar movimientos de su historial para mantener sus registros financieros actualizados y limpios.
 
 ### Tareas pendientes
-- [ ] Implementar acceso a eliminación desde detalle del movimiento mediante ícono de papelera (🗑️)
-- [ ] Desarrollar diálogo de confirmación con detalle del movimiento y advertencia de irreversibilidad
-- [ ] Implementar eliminación del movimiento y mensaje "Movimiento eliminado correctamente"
-- [ ] Desarrollar recálculo automático del presupuesto de la categoría al eliminar un gasto
-- [ ] Implementar actualización automática del dashboard (resumen mensual)
-- [ ] Implementar cancelación de eliminación y retorno al detalle
+- [x] Implementar acceso a eliminación desde detalle del movimiento mediante ícono de papelera (🗑️)
+- [x] Desarrollar diálogo de confirmación con detalle del movimiento y advertencia de irreversibilidad
+- [x] Implementar eliminación del movimiento y mensaje "Movimiento eliminado correctamente"
+- [x] Desarrollar recálculo automático del presupuesto de la categoría al eliminar un gasto
+- [x] Implementar actualización automática del dashboard (resumen mensual)
+- [x] Implementar cancelación de eliminación y retorno al detalle
 - [ ] Desarrollar opción de eliminación en lote de múltiples movimientos - opcional
 - [ ] Implementar marcado para eliminar y sincronización en modo offline
-- [ ] Asegurar tiempo de respuesta menor a 1 segundo
-- [ ] Redactar mensajes claros que eviten eliminaciones accidentales
+- [x] Asegurar tiempo de respuesta menor a 1 segundo
+- [x] Redactar mensajes claros que eviten eliminaciones accidentales
 
-***Estado***: Pendiente
+***Estado***: En progreso
+
+---
+
+**Verificación de H10 (31/07/2026):**
+- Implementada la eliminación en `states/movimientos.py` y `pages/movimientos.py`: ícono 🗑️ en cada fila (con `stop_propagation`) y botón "Eliminar" en el diálogo de detalle; ambos abren el diálogo de confirmación con detalle del movimiento (tipo, monto, fecha, concepto) y advertencia "Esta acción no se puede deshacer".
+- `confirmar_eliminacion` valida propiedad del movimiento, lo borra, recalcula presupuestos de la categoría (si es gasto), actualiza totales del dashboard, lista filtrada y recientes; si era un ingreso recurrente, la recurrencia se conserva activa.
+- Al cancelar se cierra el diálogo de confirmación y se mantiene abierto el detalle (retorno al detalle).
+- Pruebas funcionales (28/28): apertura del diálogo con datos correctos, no elimina movimientos ajenos, cancelación, borrado de gasto e ingreso recurrente, conservación de recurrencia, recálculo de totales y saldo del dashboard, error para id inexistente, y `stopPropagation` en el ícono de fila.
+
+**Fix de serialización de vars heredadas (31/07/2026):**
+- Bug detectado: `MovimientoState` redeclaraba `loading` y `success_message` (ya declaradas en `LoginState`); en Reflex 0.9.6, una var redeclarada en una subclase no se serializa al frontend. Consecuencia: el spinner de "Guardando..." no aparecía y el toast de éxito (`success_message`) nunca se mostraba en la página de movimientos.
+- Fix: eliminadas las redeclaraciones de `loading` y `success_message` en `states/movimientos.py` (se heredan de `LoginState`). Verificado en el bundle compilado: ahora aparecen `loading_rx_state`, `success_message_rx_state` y los 3 spinners ("Guardando...", "Eliminando...", "Cargando...").
+- Regresión: H9 (51/51) y H10 (28/28) siguen pasando.
 
 ---
 

@@ -58,8 +58,6 @@ class MovimientoState(LoginState):
     error_categoria: str = ""
     error_concepto: str = ""
     error_fecha: str = ""
-    loading: bool = False
-    success_message: str = ""
     show_future_warning: bool = False
 
     categorias_gasto: list[dict] = []
@@ -89,6 +87,9 @@ class MovimientoState(LoginState):
 
     editando_id: int = 0
     mostrar_confirmar_cancelar: bool = False
+
+    mostrar_confirmar_eliminar: bool = False
+    eliminar_actual: dict = {}
 
     def _hoy(self) -> str:
         return date.today().strftime("%Y-%m-%d")
@@ -649,6 +650,70 @@ class MovimientoState(LoginState):
             self.success_message = "Movimiento actualizado correctamente"
             self.cancelar_edicion()
             self.loading = False
+            yield
+
+        except Exception:
+            self.loading = False
+            self.error_monto = "Error de conexión. Verifica tu conexión e intenta de nuevo"
+            yield
+
+    @rx.event(stop_propagation=True)
+    def pedir_eliminacion(self, mov_id: int):
+        if not mov_id:
+            return
+        with rx.session() as session:
+            m = session.get(Movimiento, mov_id)
+            if not m or m.id_usuario != self.user_id:
+                self.mostrar_confirmar_eliminar = False
+                self.eliminar_actual = {}
+                return
+            cat_nombre = ""
+            if m.id_categoria:
+                cat = session.get(Categoria, m.id_categoria)
+                cat_nombre = cat.nombre if cat else ""
+            self.eliminar_actual = {
+                "id": m.id,
+                "tipo": m.tipo,
+                "monto": m.monto,
+                "concepto": m.concepto or "",
+                "fecha": m.fecha,
+                "categoria_nombre": cat_nombre,
+                "es_recurrente": bool(m.es_recurrente),
+            }
+        self.mostrar_confirmar_eliminar = True
+
+    def cancelar_eliminacion(self):
+        self.mostrar_confirmar_eliminar = False
+        self.eliminar_actual = {}
+
+    def confirmar_eliminacion(self):
+        self.loading = True
+        yield
+        try:
+            with rx.session() as session:
+                movimiento = session.get(Movimiento, self.eliminar_actual.get("id", 0))
+                if not movimiento or movimiento.id_usuario != self.user_id:
+                    self.error_monto = "Movimiento no encontrado"
+                    self.loading = False
+                    yield
+                    return
+
+                cat_id = movimiento.id_categoria
+                es_gasto = movimiento.tipo == "gasto"
+                session.delete(movimiento)
+                session.commit()
+
+                if es_gasto and cat_id:
+                    self._verificar_presupuestos(session, 0, cat_id)
+
+            self._recalcular_totales()
+            self._cargar_movimientos_recientes_sync()
+            self.cargar_movimientos_filtrados()
+            self.mostrar_confirmar_eliminar = False
+            self.eliminar_actual = {}
+            self.mostrar_detalle = False
+            self.loading = False
+            self.success_message = "Movimiento eliminado correctamente"
             yield
 
         except Exception:
