@@ -21,10 +21,11 @@ from gestor_gastos.pages.ajustes import ajustes
 from gestor_gastos.pages.movimientos import movimientos
 from gestor_gastos.states.login import LoginState
 from gestor_gastos.states.ajustes import AjustesState
-from gestor_gastos.states.movimientos import MovimientoState
+from gestor_gastos.states.movimientos import MovimientoState, tarea_ingresos_recurrentes
 
 
 app = rx.App()
+app.register_lifespan_task(tarea_ingresos_recurrentes)
 app.add_page(index, route="/", title="Gestor de Gastos")
 app.add_page(registro, route="/registro", title="Registro - Gestor de Gastos")
 app.add_page(login, route="/login", title="Iniciar sesión - Gestor de Gastos")

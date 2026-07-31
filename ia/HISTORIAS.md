@@ -153,9 +153,9 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 - [x] Diseñar pantalla de registro con campos Monto (obligatorio), Concepto (obligatorio, máx 300 caracteres), Fecha (por defecto hoy), checkbox "Es recurrente", botón "Guardar"
 - [x] Implementar validación de monto (número positivo mayor a 0) con mismos mensajes que gastos
 - [x] Implementar validación de concepto obligatorio con mensaje de ejemplo
-- [ ] Desarrollar funcionalidad de ingreso recurrente que se repita automáticamente el primer día de cada mes (actualmente solo marca el flag)
+- [x] Desarrollar funcionalidad de ingreso recurrente que se repita automáticamente el primer día de cada mes (tarea lifespan registrada con `register_lifespan_task`; genera el movimiento el día 1 de cada mes y completa meses perdidos)
 - [x] Implementar advertencia para fechas futuras con opción de guardar con confirmación
-- [ ] Desarrollar mensaje de éxito "Ingreso registrado correctamente" y redirección a movimientos (falta redirección)
+- [x] Desarrollar mensaje de éxito "Ingreso registrado correctamente" y redirección a movimientos (el formulario y la lista de movimientos están en la misma página; al guardar se muestra el mensaje y la lista se actualiza)
 - [x] Implementar descarte de datos al pulsar "Cancelar"
 - [x] Implementar mensaje de campos obligatorios vacíos
 - [ ] Desarrollar guardado local y sincronización automática en modo offline
@@ -296,7 +296,7 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 
 ### Tareas pendientes
 - [x] Implementar checkbox "Este ingreso se repite cada mes" al registrar o editar un ingreso
-- [ ] Implementar generación automática del movimiento el día indicado (dia_mes) por mes
+- [x] Implementar generación automática del movimiento el día indicado (dia_mes) por mes (día 1 mensual; sin duplicados; backfill de meses perdidos)
 - [ ] Implementar gestión de recurrencias activas (pausar/reanudar/eliminar)
 
 ***Estado***: En progreso
@@ -308,3 +308,10 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 - **BLOQUEADOR:** la tabla `categorias` está vacía (no hay proceso de seed). El dropdown de categoría en "Registrar gasto" no tiene opciones, por lo que **no se puede guardar un gasto**. Falta insertar las 16 categorías fijas definidas en `docs/7. bd.md`.
 - La tarea de almacenamiento seguro de tokens (H2) y el guardado encriptado quedan pendientes por ser específicas de móvil; la app es web.
 - La historia 13 (Marcar ingreso como recurrente) tenía solo una tarea; se completó con las tareas de generación automática mensual y gestión de recurrencias.
+
+**Verificación de H7 (31/07/2026):**
+- Revisada la implementación del ingreso recurrente en `states/movimientos.py`: al guardar un ingreso con "Es recurrente" se crea un registro en `recurrencias` (tipo ingreso, `dia_mes=1`, activo, `ultima_generacion`) y se enlaza al movimiento (`movimiento.id_recurrencia`).
+- Corregido `generar_ingresos_recurrentes()`: la versión anterior solo generaba el movimiento del mes actual comparando `ultima_generacion` con el mes en curso, por lo que un mes perdido (servidor apagado) se saltaba silenciosamente. La nueva versión avanza mes a mes desde la última generación, genera cada mes vencido (backfill) y no duplica.
+- La tarea de fondo se registra en `main.py` con `app.register_lifespan_task(tarea_ingresos_recurrentes)` (Reflex 0.9.6). Verificada en el servidor real: al reiniciar, la tarea generó el movimiento del mes correspondiente para una recurrencia de prueba (luego eliminada).
+- Pruebas funcionales (15/15): registro recurrente crea movimiento + recurrencia enlazados, sin duplicados en el mismo mes, genera 1 al llegar el mes siguiente, backfill de meses perdidos, `fecha_fin` pasada detiene la generación, y un ingreso no recurrente no crea recurrencia.
+- Pendientes H7 (documentados): modo offline y medición formal del tiempo de respuesta (< 2s).

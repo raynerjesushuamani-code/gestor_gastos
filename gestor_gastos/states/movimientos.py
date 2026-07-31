@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 
 from datetime import date, datetime
@@ -7,7 +8,11 @@ from gestor_gastos.models.movimiento import Movimiento
 from gestor_gastos.models.categoria import Categoria
 from gestor_gastos.models.presupuesto import Presupuesto
 from gestor_gastos.models.alerta import Alerta
+from gestor_gastos.models.recurrencia import Recurrencia
 from gestor_gastos.states.login import LoginState
+
+
+RECURRENCIA_INTERVALO_SEG = 3600
 
 
 MESES = [
@@ -217,6 +222,23 @@ class MovimientoState(LoginState):
                     es_recurrente=self.es_recurrente if self.tipo == "ingreso" else False,
                 )
                 session.add(movimiento)
+                session.flush()
+
+                if self.tipo == "ingreso" and self.es_recurrente:
+                    recurrencia = Recurrencia(
+                        id_usuario=self.user_id,
+                        tipo="ingreso",
+                        concepto=self.concepto.strip(),
+                        monto=monto_val,
+                        fecha_inicio=fecha_str,
+                        dia_mes=1,
+                        activo=True,
+                        ultima_generacion=fecha_str,
+                    )
+                    session.add(recurrencia)
+                    session.flush()
+                    movimiento.id_recurrencia = recurrencia.id
+
                 session.commit()
 
                 if self.tipo == "gasto" and cat_id:
@@ -321,3 +343,69 @@ class MovimientoState(LoginState):
             session.commit()
         except Exception:
             pass
+
+
+def generar_ingresos_recurrentes():
+    try:
+        hoy = date.today()
+        with rx.session() as session:
+            recurrencias = session.exec(
+                select(Recurrencia).where(Recurrencia.activo == True)
+            ).all()
+
+            for rec in recurrencias:
+                try:
+                    inicio = datetime.fromisoformat(rec.fecha_inicio).date() if rec.fecha_inicio else None
+                    fin = datetime.fromisoformat(rec.fecha_fin).date() if rec.fecha_fin else None
+                except (ValueError, TypeError):
+                    continue
+
+                if fin and hoy > fin:
+                    continue
+
+                dia = rec.dia_mes if 1 <= rec.dia_mes <= 28 else 1
+
+                if rec.ultima_generacion:
+                    try:
+                        ultima = datetime.fromisoformat(rec.ultima_generacion).date()
+                    except (ValueError, TypeError):
+                        ultima = None
+                else:
+                    ultima = None
+
+                base = ultima or inicio or hoy
+
+                def _siguiente_mes(f):
+                    if f.month == 12:
+                        return date(f.year + 1, 1, dia)
+                    try:
+                        return date(f.year, f.month + 1, dia)
+                    except ValueError:
+                        return date(f.year, f.month + 1, 1)
+
+                cursor = _siguiente_mes(base)
+
+                while cursor <= hoy:
+                    movimiento = Movimiento(
+                        id_usuario=rec.id_usuario,
+                        tipo="ingreso",
+                        monto=rec.monto,
+                        concepto=rec.concepto,
+                        fecha=cursor.strftime("%Y-%m-%d"),
+                        es_recurrente=True,
+                        id_recurrencia=rec.id,
+                    )
+                    session.add(movimiento)
+                    rec.ultima_generacion = cursor.strftime("%Y-%m-%d")
+                    session.add(rec)
+                    cursor = _siguiente_mes(cursor)
+
+            session.commit()
+    except Exception:
+        pass
+
+
+async def tarea_ingresos_recurrentes():
+    while True:
+        generar_ingresos_recurrentes()
+        await asyncio.sleep(RECURRENCIA_INTERVALO_SEG)
