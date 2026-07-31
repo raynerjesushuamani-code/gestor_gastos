@@ -1,6 +1,7 @@
 import reflex as rx
 
 from gestor_gastos.states.ajustes import AjustesState
+from gestor_gastos.states.movimientos import MovimientoState
 from gestor_gastos.components.styles import (
     COLOR_PRIMARY,
     COLOR_PRIMARY_HOVER,
@@ -57,7 +58,16 @@ def sidebar():
                     width="100%",
                     on_click=AjustesState.ir_al_dashboard,
                 ),
-                sidebar_item("\U0001f4b8", "Movimientos"),
+                rx.flex(
+                    rx.text("\U0001f4b8", font_size="20px"),
+                    rx.text("Movimientos", font_size="14px"),
+                    direction="row", align="center", gap="3",
+                    padding="12px 20px", border_radius="10px",
+                    cursor="pointer",
+                    _hover={"bg": f"{COLOR_PRIMARY}08"},
+                    on_click=MovimientoState.ir_a_movimientos,
+                    width="100%",
+                ),
                 sidebar_item("\U0001f4b0", "Presupuestos"),
                 sidebar_item("\U0001f4cb", "Categorías"),
                 width="100%",
@@ -150,7 +160,7 @@ def delete_warning_dialog():
                         rx.flex(rx.text("\u2022", color=COLOR_ERROR), rx.text("Deudas registradas", font_size="13px", color=COLOR_TEXT_MUTED), gap="2"),
                         rx.flex(rx.text("\u2022", color=COLOR_ERROR), rx.text("Fotos de tickets", font_size="13px", color=COLOR_TEXT_MUTED), gap="2"),
                         rx.flex(rx.text("\u2022", color=COLOR_ERROR), rx.text("Configuración y preferencias", font_size="13px", color=COLOR_TEXT_MUTED), gap="2"),
-                        align="start", spacing="1", width="100", padding="8px 16px",
+                        align="start", spacing="1", width="100%", padding="8px 16px",
                         bg=f"{COLOR_ERROR}05", border_radius="8px",
                     ),
                     rx.text(

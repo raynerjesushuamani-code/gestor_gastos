@@ -33,18 +33,18 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario registrado necesita autenticarse en la aplicación mediante sus credenciales para acceder a su información financiera personal.
 
 ### Tareas pendientes
-- Diseñar y desarrollar la pantalla de login con campos Email, Contraseña (con opción Mostrar/Ocultar), botón "Iniciar sesión", enlaces "¿Olvidaste tu contraseña?" y "Registrarse"
-- Implementar validación de campos vacíos con desactivación del botón y bordes rojos en campos
-- Implementar mensaje genérico de credenciales incorrectas sin especificar cuál falló
-- Desarrollar redirección al Dashboard con saludo personalizado tras login exitoso
-- Implementar persistencia de sesión hasta cierre explícito por parte del usuario
-- Implementar bloqueo tras 5 intentos fallidos con mensaje de espera de 5 minutos
-- Desarrollar estado de carga "Verificando..." con spinner y desactivación del botón
-- Implementar detección de falta de conexión a internet con mensaje correspondiente
-- Asegurar mantenimiento de sesión al rotar pantalla o pasar app a segundo plano
-- Configurar almacenamiento seguro de tokens (SharedPreferences encriptado o Keychain)
+- [x] Diseñar y desarrollar la pantalla de login con campos Email, Contraseña (con opción Mostrar/Ocultar), botón "Iniciar sesión", enlaces "¿Olvidaste tu contraseña?" y "Registrarse"
+- [x] Implementar validación de campos vacíos con desactivación del botón y bordes rojos en campos
+- [x] Implementar mensaje genérico de credenciales incorrectas sin especificar cuál falló
+- [x] Desarrollar redirección al Dashboard con saludo personalizado tras login exitoso
+- [x] Implementar persistencia de sesión hasta cierre explícito por parte del usuario
+- [x] Implementar bloqueo tras 5 intentos fallidos con mensaje de espera de 5 minutos
+- [x] Desarrollar estado de carga "Verificando..." con spinner y desactivación del botón
+- [x] Implementar detección de falta de conexión a internet con mensaje correspondiente
+- [x] Asegurar mantenimiento de sesión al rotar pantalla o pasar app a segundo plano
+- [ ] Configurar almacenamiento seguro de tokens (SharedPreferences encriptado o Keychain)
 
-***Estado***: Pendiente
+***Estado***: En progreso
 
 ---
 
@@ -56,14 +56,14 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario autenticado necesita una opción para cerrar su sesión de manera segura, eliminando todos los datos sensibles locales y redirigiéndolo a la pantalla de login.
 
 ### Tareas pendientes
-- Agregar opción "Cerrar sesión" con ícono de salida en menú lateral o Ajustes
-- Implementar diálogo de confirmación con botones "Cancelar" y "Cerrar sesión"
-- Desarrollar eliminación del token local, limpieza de caché y redirección al login al confirmar
-- Implementar cierre del diálogo y permanencia en pantalla actual al cancelar
-- Asegurar eliminación de datos locales sensibles (movimientos, presupuestos, etc.) al cerrar sesión
-- Implementar mensaje toast/snackbar "Sesión cerrada correctamente"
-- Configurar redirección automática al login si se intenta acceder a pantallas tras cerrar sesión
-- Implementar cierre forzado automático con mensaje cuando el token expira o es inválido
+- [x] Agregar opción "Cerrar sesión" con ícono de salida en menú lateral o Ajustes
+- [x] Implementar diálogo de confirmación con botones "Cancelar" y "Cerrar sesión"
+- [x] Desarrollar eliminación del token local, limpieza de caché y redirección al login al confirmar
+- [x] Implementar cierre del diálogo y permanencia en pantalla actual al cancelar
+- [x] Asegurar eliminación de datos locales sensibles (movimientos, presupuestos, etc.) al cerrar sesión
+- [x] Implementar mensaje toast/snackbar "Sesión cerrada correctamente"
+- [x] Configurar redirección automática al login si se intenta acceder a pantallas tras cerrar sesión
+- [x] Implementar cierre forzado automático con mensaje cuando el token expira o es inválido
 
 ***Estado***: Completa
 
@@ -77,15 +77,15 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario que olvidó su contraseña necesita solicitar un enlace de recuperación mediante su email para restablecer su contraseña de forma segura.
 
 ### Tareas pendientes
-- Crear pantalla de recuperación accesible desde "¿Olvidaste tu contraseña?" con campo Email, botón "Enviar enlace" y enlace "Volver al inicio de sesión"
-- Implementar validación de formato de email con mensaje de error
-- Desarrollar mensaje unificado de éxito que no revele si el email está registrado o no
-- Implementar generación de token único con hash y expiración de 1 hora, almacenamiento en BD y envío de correo con enlace
-- Implementar desactivación del botón "Enviar enlace" por 60 segundos tras cada envío
-- Desarrollar validación de token inválido o expirado con mensaje correspondiente
-- Crear pantalla de restablecimiento con campos Nueva contraseña, Confirmar contraseña y botón "Guardar nueva contraseña"
-- Implementar validación de nueva contraseña con mismas reglas que el registro
-- Desarrollar mensaje de éxito y redirección al login tras actualizar contraseña
+- [x] Crear pantalla de recuperación accesible desde "¿Olvidaste tu contraseña?" con campo Email, botón "Enviar enlace" y enlace "Volver al inicio de sesión"
+- [x] Implementar validación de formato de email con mensaje de error
+- [x] Desarrollar mensaje unificado de éxito que no revele si el email está registrado o no
+- [x] Implementar generación de token único con hash y expiración de 1 hora, almacenamiento en BD y envío de correo con enlace
+- [x] Implementar desactivación del botón "Enviar enlace" por 60 segundos tras cada envío
+- [x] Desarrollar validación de token inválido o expirado con mensaje correspondiente
+- [x] Crear pantalla de restablecimiento con campos Nueva contraseña, Confirmar contraseña y botón "Guardar nueva contraseña"
+- [x] Implementar validación de nueva contraseña con mismas reglas que el registro
+- [x] Desarrollar mensaje de éxito y redirección al login tras actualizar contraseña
 
 ***Estado***: Completa
 
@@ -122,23 +122,23 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita una interfaz para registrar sus gastos diarios con detalles como monto, categoría, fecha, descripción opcional y foto del ticket.
 
 ### Tareas pendientes
-- Diseñar pantalla de registro con campos Monto (obligatorio), Categoría (dropdown obligatorio), Fecha (por defecto hoy), Descripción (opcional, máx 300 caracteres), Foto (opcional), botones "Guardar" y "Cancelar"
-- Implementar validación de monto (número positivo mayor a 0) con mensajes de error específicos
-- Configurar símbolo de moneda seleccionada (S/, $, €) con opción de cambio en ajustes
-- Cargar categorías fijas en español con íconos asociados
-- Implementar advertencia para fechas futuras con opción de guardar con confirmación
-- Implementar límite de 300 caracteres en descripción con mensaje de error
-- Desarrollar funcionalidad de foto del ticket (cámara o galería) con redimensión a 1024x1024px y formatos JPG/PNG
-- Implementar mensaje de éxito "Gasto registrado correctamente" y redirección a lista de movimientos
-- Desarrollar verificación automática de presupuestos y disparo de alertas tras guardar
-- Implementar descarte de datos al pulsar "Cancelar"
-- Implementar marcado de campos obligatorios vacíos con borde rojo y mensaje correspondiente
-- Desarrollar guardado local y sincronización automática en modo offline
-- Implementar manejo de decimales con punto como separador decimal
-- Asegurar tiempo de respuesta menor a 2 segundos en condiciones normales
-- Redactar todos los mensajes en español con tono amigable y no técnico
+- [ ] Diseñar pantalla de registro con campos Monto (obligatorio), Categoría (dropdown obligatorio), Fecha (por defecto hoy), Descripción (opcional, máx 300 caracteres), Foto (opcional), botones "Guardar" y "Cancelar" (falta campo Foto)
+- [x] Implementar validación de monto (número positivo mayor a 0) con mensajes de error específicos
+- [ ] Configurar símbolo de moneda seleccionada (S/, $, €) con opción de cambio en ajustes (actualmente fijo S/)
+- [ ] Cargar categorías fijas en español con íconos asociados (BLOQUEADO: tabla `categorias` vacía, no hay seed)
+- [x] Implementar advertencia para fechas futuras con opción de guardar con confirmación
+- [ ] Implementar límite de 300 caracteres en descripción con mensaje de error
+- [ ] Desarrollar funcionalidad de foto del ticket (cámara o galería) con redimensión a 1024x1024px y formatos JPG/PNG
+- [ ] Implementar mensaje de éxito "Gasto registrado correctamente" y redirección a lista de movimientos (falta redirección)
+- [x] Desarrollar verificación automática de presupuestos y disparo de alertas tras guardar
+- [x] Implementar descarte de datos al pulsar "Cancelar"
+- [x] Implementar marcado de campos obligatorios vacíos con borde rojo y mensaje correspondiente
+- [ ] Desarrollar guardado local y sincronización automática en modo offline
+- [x] Implementar manejo de decimales con punto como separador decimal
+- [ ] Asegurar tiempo de respuesta menor a 2 segundos en condiciones normales
+- [x] Redactar todos los mensajes en español con tono amigable y no técnico
 
-***Estado***: Pendiente
+***Estado***: En progreso
 
 ---
 
@@ -150,20 +150,20 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita registrar sus ingresos para poder calcular su saldo real restando los gastos de sus ingresos totales.
 
 ### Tareas pendientes
-- Diseñar pantalla de registro con campos Monto (obligatorio), Concepto (obligatorio, máx 300 caracteres), Fecha (por defecto hoy), checkbox "Es recurrente", botón "Guardar"
-- Implementar validación de monto (número positivo mayor a 0) con mismos mensajes que gastos
-- Implementar validación de concepto obligatorio con mensaje de ejemplo
-- Desarrollar funcionalidad de ingreso recurrente que se repita automáticamente el primer día de cada mes
-- Implementar advertencia para fechas futuras con opción de guardar con confirmación
-- Desarrollar mensaje de éxito "Ingreso registrado correctamente" y redirección a movimientos
-- Implementar descarte de datos al pulsar "Cancelar"
-- Implementar mensaje de campos obligatorios vacíos
-- Desarrollar guardado local y sincronización automática en modo offline
-- Implementar actualización automática del dashboard (resumen mensual) al guardar
-- Asegurar tiempo de respuesta menor a 2 segundos
-- Redactar todos los mensajes en español con tono positivo
+- [x] Diseñar pantalla de registro con campos Monto (obligatorio), Concepto (obligatorio, máx 300 caracteres), Fecha (por defecto hoy), checkbox "Es recurrente", botón "Guardar"
+- [x] Implementar validación de monto (número positivo mayor a 0) con mismos mensajes que gastos
+- [x] Implementar validación de concepto obligatorio con mensaje de ejemplo
+- [ ] Desarrollar funcionalidad de ingreso recurrente que se repita automáticamente el primer día de cada mes (actualmente solo marca el flag)
+- [x] Implementar advertencia para fechas futuras con opción de guardar con confirmación
+- [ ] Desarrollar mensaje de éxito "Ingreso registrado correctamente" y redirección a movimientos (falta redirección)
+- [x] Implementar descarte de datos al pulsar "Cancelar"
+- [x] Implementar mensaje de campos obligatorios vacíos
+- [ ] Desarrollar guardado local y sincronización automática en modo offline
+- [x] Implementar actualización automática del dashboard (resumen mensual) al guardar
+- [ ] Asegurar tiempo de respuesta menor a 2 segundos
+- [x] Redactar todos los mensajes en español con tono positivo
 
-***Estado***: Pendiente
+***Estado***: En progreso
 
 ---
 
@@ -175,22 +175,22 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita visualizar todos sus movimientos financieros en una lista organizada con opciones de filtrado y búsqueda.
 
 ### Tareas pendientes
-- Desarrollar lista principal de movimientos en orden cronológico inverso (más reciente primero)
-- Diseñar elemento de lista con fecha, categoría/concepto, monto con signo (+/-) y colores (rojo/verde)
-- Implementar filtros por Mes, Tipo (Todos/Gastos/Ingresos), Categoría y Rango de fechas
-- Configurar filtro por defecto: mes actual con todos los tipos
-- Implementar actualización automática de la lista al cambiar filtros sin recargar página
-- Desarrollar visualización de total filtrado en parte superior con signo correspondiente
-- Implementar scroll infinito cargando de a 20 movimientos cuando hay más de 50
-- Desarrollar campo de búsqueda por texto en descripción o categoría
-- Implementar apertura de detalle completo al tocar un movimiento
-- Asegurar tiempo de carga menor a 1 segundo con conexión normal
-- Diseñar estado vacío con mensaje motivacional y botón "+ Agregar"
-- Implementar ordenación por fecha, monto o categoría (por defecto fecha descendente)
-- Desarrollar spinner animado durante la carga
-- Redactar frases de ánimo para estados vacíos
+- [x] Desarrollar lista principal de movimientos en orden cronológico inverso (más reciente primero, actualmente limitada a 10 recientes)
+- [x] Diseñar elemento de lista con fecha, categoría/concepto, monto con signo (+/-) y colores (rojo/verde)
+- [ ] Implementar filtros por Mes, Tipo (Todos/Gastos/Ingresos), Categoría y Rango de fechas
+- [ ] Configurar filtro por defecto: mes actual con todos los tipos
+- [ ] Implementar actualización automática de la lista al cambiar filtros sin recargar página
+- [ ] Desarrollar visualización de total filtrado en parte superior con signo correspondiente
+- [ ] Implementar scroll infinito cargando de a 20 movimientos cuando hay más de 50
+- [ ] Desarrollar campo de búsqueda por texto en descripción o categoría
+- [ ] Implementar apertura de detalle completo al tocar un movimiento
+- [x] Asegurar tiempo de carga menor a 1 segundo con conexión normal
+- [ ] Diseñar estado vacío con mensaje motivacional y botón "+ Agregar"
+- [ ] Implementar ordenación por fecha, monto o categoría (por defecto fecha descendente)
+- [ ] Desarrollar spinner animado durante la carga
+- [ ] Redactar frases de ánimo para estados vacíos
 
-***Estado***: Pendiente
+***Estado***: En progreso
 
 ---
 
@@ -202,18 +202,18 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita poder modificar los datos de un movimiento previamente registrado para corregir errores o actualizar información.
 
 ### Tareas pendientes
-- Implementar acceso a edición desde detalle o lista mediante ícono de lápiz (✏️)
-- Desarrollar pantalla de edición con mismos campos que el registro precargados con datos existentes
-- Permitir edición de todos los campos (monto, categoría, fecha, descripción, foto) y "Es recurrente" para ingresos
-- Implementar mismas validaciones que al crear (monto > 0, descripción ≤ 300, etc.)
-- Desarrollar mensaje de éxito "Movimiento actualizado correctamente" y redirección a lista
-- Implementar recálculo automático de presupuestos al editar categoría o monto de gasto
-- Desarrollar guardado de historial de cambios (quién, cuándo, qué cambió) - opcional
-- Implementar cambio de foto del ticket (reemplazar o eliminar)
-- Implementar descarte de cambios al pulsar "Cancelar"
-- Desarrollar diálogo de confirmación al intentar salir sin guardar
-- Implementar guardado local y sincronización en modo offline
-- Asegurar tiempo de respuesta menor a 2 segundos
+- [ ] Implementar acceso a edición desde detalle o lista mediante ícono de lápiz (✏️)
+- [ ] Desarrollar pantalla de edición con mismos campos que el registro precargados con datos existentes
+- [ ] Permitir edición de todos los campos (monto, categoría, fecha, descripción, foto) y "Es recurrente" para ingresos
+- [ ] Implementar mismas validaciones que al crear (monto > 0, descripción ≤ 300, etc.)
+- [ ] Desarrollar mensaje de éxito "Movimiento actualizado correctamente" y redirección a lista
+- [ ] Implementar recálculo automático de presupuestos al editar categoría o monto de gasto
+- [ ] Desarrollar guardado de historial de cambios (quién, cuándo, qué cambió) - opcional
+- [ ] Implementar cambio de foto del ticket (reemplazar o eliminar)
+- [ ] Implementar descarte de cambios al pulsar "Cancelar"
+- [ ] Desarrollar diálogo de confirmación al intentar salir sin guardar
+- [ ] Implementar guardado local y sincronización en modo offline
+- [ ] Asegurar tiempo de respuesta menor a 2 segundos
 
 ***Estado***: Pendiente
 
@@ -227,16 +227,16 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita poder eliminar movimientos de su historial para mantener sus registros financieros actualizados y limpios.
 
 ### Tareas pendientes
-- Implementar acceso a eliminación desde detalle del movimiento mediante ícono de papelera (🗑️)
-- Desarrollar diálogo de confirmación con detalle del movimiento y advertencia de irreversibilidad
-- Implementar eliminación del movimiento y mensaje "Movimiento eliminado correctamente"
-- Desarrollar recálculo automático del presupuesto de la categoría al eliminar un gasto
-- Implementar actualización automática del dashboard (resumen mensual)
-- Implementar cancelación de eliminación y retorno al detalle
-- Desarrollar opción de eliminación en lote de múltiples movimientos - opcional
-- Implementar marcado para eliminar y sincronización en modo offline
-- Asegurar tiempo de respuesta menor a 1 segundo
-- Redactar mensajes claros que eviten eliminaciones accidentales
+- [ ] Implementar acceso a eliminación desde detalle del movimiento mediante ícono de papelera (🗑️)
+- [ ] Desarrollar diálogo de confirmación con detalle del movimiento y advertencia de irreversibilidad
+- [ ] Implementar eliminación del movimiento y mensaje "Movimiento eliminado correctamente"
+- [ ] Desarrollar recálculo automático del presupuesto de la categoría al eliminar un gasto
+- [ ] Implementar actualización automática del dashboard (resumen mensual)
+- [ ] Implementar cancelación de eliminación y retorno al detalle
+- [ ] Desarrollar opción de eliminación en lote de múltiples movimientos - opcional
+- [ ] Implementar marcado para eliminar y sincronización en modo offline
+- [ ] Asegurar tiempo de respuesta menor a 1 segundo
+- [ ] Redactar mensajes claros que eviten eliminaciones accidentales
 
 ***Estado***: Pendiente
 
@@ -250,16 +250,16 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita un dashboard principal que muestre de forma visual y rápida los totales de gastos, ingresos y saldo del mes seleccionado.
 
 ### Tareas pendientes
-- Desarrollar dashboard principal con tarjetas de Total Gastos, Total Ingresos y Saldo (Ingresos - Gastos)
-- Implementar selector de mes con navegación por flechas (< Mes >) y selector de año
-- Diseñar tarjetas visuales con ícono, título, monto grande y colores diferenciados (rojo/verde/azul)
-- Implementar visualización de saldo negativo en rojo con mensaje de advertencia
-- Implementar visualización de saldo positivo en verde con mensaje de felicitación
-- Desarrollar estado vacío con mensaje cuando no hay movimientos
-- Implementar actualización en tiempo real al guardar, editar o eliminar movimientos
-- Asegurar tiempo de carga menor a 1 segundo
-- Agregar botones de acceso rápido: "Agregar gasto", "Agregar ingreso", "Ver todos los movimientos"
-- Desarrollar mensajes motivacionales al alcanzar hitos (ej: ahorro > 20% del mes)
+- [ ] Desarrollar dashboard principal con tarjetas de Total Gastos, Total Ingresos y Saldo (Ingresos - Gastos)
+- [ ] Implementar selector de mes con navegación por flechas (< Mes >) y selector de año
+- [ ] Diseñar tarjetas visuales con ícono, título, monto grande y colores diferenciados (rojo/verde/azul)
+- [ ] Implementar visualización de saldo negativo en rojo con mensaje de advertencia
+- [ ] Implementar visualización de saldo positivo en verde con mensaje de felicitación
+- [ ] Desarrollar estado vacío con mensaje cuando no hay movimientos
+- [ ] Implementar actualización en tiempo real al guardar, editar o eliminar movimientos
+- [ ] Asegurar tiempo de carga menor a 1 segundo
+- [ ] Agregar botones de acceso rápido: "Agregar gasto", "Agregar ingreso", "Ver todos los movimientos"
+- [ ] Desarrollar mensajes motivacionales al alcanzar hitos (ej: ahorro > 20% del mes)
 
 ***Estado***: Pendiente
 
@@ -273,15 +273,15 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita visualizar sus gastos agrupados por categoría para identificar en qué áreas está gastando más dinero.
 
 ### Tareas pendientes
-- Implementar acceso desde dashboard ("Ver por categorías") o desde el menú
-- Desarrollar lista de categorías con nombre, ícono, total gastado y porcentaje del total
-- Implementar ordenamiento de mayor a menor gasto
-- Desarrollar selector de mes con navegación entre meses
-- Ocultar categorías sin gastos en la lista
-- Implementar filtro automático de movimientos al tocar una categoría
-- Desarrollar gráfico de torta con porcentajes - opcional
-- Asegurar tiempo de carga menor a 1 segundo
-- Redactar mensaje amigable cuando no hay gastos en ninguna categoría
+- [ ] Implementar acceso desde dashboard ("Ver por categorías") o desde el menú
+- [ ] Desarrollar lista de categorías con nombre, ícono, total gastado y porcentaje del total
+- [ ] Implementar ordenamiento de mayor a menor gasto
+- [ ] Desarrollar selector de mes con navegación entre meses
+- [ ] Ocultar categorías sin gastos en la lista
+- [ ] Implementar filtro automático de movimientos al tocar una categoría
+- [ ] Desarrollar gráfico de torta con porcentajes - opcional
+- [ ] Asegurar tiempo de carga menor a 1 segundo
+- [ ] Redactar mensaje amigable cuando no hay gastos en ninguna categoría
 
 ***Estado***: Pendiente
 
@@ -295,10 +295,16 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita marcar sus ingresos fijos (como sueldo) como recurrentes para que el sistema los registre automáticamente cada mes.
 
 ### Tareas pendientes
-- Implementar checkbox "Este ingreso se repite cada mes" al registrar o editar un ingreso
+- [x] Implementar checkbox "Este ingreso se repite cada mes" al registrar o editar un ingreso
+- [ ] Implementar generación automática del movimiento el día indicado (dia_mes) por mes
+- [ ] Implementar gestión de recurrencias activas (pausar/reanudar/eliminar)
 
-***Estado***: Pendiente
+***Estado***: En progreso
 
 ---
 
-**Nota:** La historia 13 (Marcar ingreso como recurrente) aparece incompleta en tu documento original (solo tiene una tarea). Te sugiero revisar si faltan más criterios de aceptación que convertir a tareas pendientes.
+**Nota del Inspector (31/07/2026):**
+- Verificadas H2, H3, H4, H6, H7, H8 contra el código y el servidor en ejecución.
+- **BLOQUEADOR:** la tabla `categorias` está vacía (no hay proceso de seed). El dropdown de categoría en "Registrar gasto" no tiene opciones, por lo que **no se puede guardar un gasto**. Falta insertar las 16 categorías fijas definidas en `docs/7. bd.md`.
+- La tarea de almacenamiento seguro de tokens (H2) y el guardado encriptado quedan pendientes por ser específicas de móvil; la app es web.
+- La historia 13 (Marcar ingreso como recurrente) tenía solo una tarea; se completó con las tareas de generación automática mensual y gestión de recurrencias.

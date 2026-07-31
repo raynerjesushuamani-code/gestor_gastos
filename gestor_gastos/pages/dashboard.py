@@ -2,6 +2,7 @@ import reflex as rx
 
 from gestor_gastos.states.login import LoginState
 from gestor_gastos.states.ajustes import AjustesState
+from gestor_gastos.states.movimientos import MovimientoState
 from gestor_gastos.components.styles import (
     COLOR_PRIMARY,
     COLOR_PRIMARY_HOVER,
@@ -53,7 +54,16 @@ def sidebar():
             rx.box(
                 rx.text("Menú", font_size="11px", font_weight="600", color=COLOR_TEXT_MUTED, text_transform="uppercase", letter_spacing="1px", mb="8px"),
                 sidebar_item("\U0001f4ca", "Resumen", active=True),
-                sidebar_item("\U0001f4b8", "Movimientos"),
+                rx.flex(
+                    rx.text("\U0001f4b8", font_size="20px"),
+                    rx.text("Movimientos", font_size="14px"),
+                    direction="row", align="center", gap="3",
+                    padding="12px 20px", border_radius="10px",
+                    cursor="pointer",
+                    _hover={"bg": f"{COLOR_PRIMARY}08"},
+                    on_click=MovimientoState.ir_a_movimientos,
+                    width="100%",
+                ),
                 sidebar_item("\U0001f4b0", "Presupuestos"),
                 sidebar_item("\U0001f4cb", "Categorías"),
                 width="100%",
