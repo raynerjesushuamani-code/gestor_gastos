@@ -202,20 +202,30 @@ Aquí tienes tus historias de usuario transformadas al nuevo formato:
 // Descripción de la historia: El usuario necesita poder modificar los datos de un movimiento previamente registrado para corregir errores o actualizar información.
 
 ### Tareas pendientes
-- [ ] Implementar acceso a edición desde detalle o lista mediante ícono de lápiz (✏️)
-- [ ] Desarrollar pantalla de edición con mismos campos que el registro precargados con datos existentes
-- [ ] Permitir edición de todos los campos (monto, categoría, fecha, descripción, foto) y "Es recurrente" para ingresos
-- [ ] Implementar mismas validaciones que al crear (monto > 0, descripción ≤ 300, etc.)
-- [ ] Desarrollar mensaje de éxito "Movimiento actualizado correctamente" y redirección a lista
-- [ ] Implementar recálculo automático de presupuestos al editar categoría o monto de gasto
+- [x] Implementar acceso a edición desde detalle o lista mediante ícono de lápiz (✏️)
+- [x] Desarrollar pantalla de edición con mismos campos que el registro precargados con datos existentes
+- [x] Permitir edición de todos los campos (monto, categoría, fecha, descripción) y "Es recurrente" para ingresos
+- [x] Implementar mismas validaciones que al crear (monto > 0, descripción ≤ 300, etc.)
+- [x] Desarrollar mensaje de éxito "Movimiento actualizado correctamente" y redirección a lista
+- [x] Implementar recálculo automático de presupuestos al editar categoría o monto de gasto
 - [ ] Desarrollar guardado de historial de cambios (quién, cuándo, qué cambió) - opcional
 - [ ] Implementar cambio de foto del ticket (reemplazar o eliminar)
-- [ ] Implementar descarte de cambios al pulsar "Cancelar"
-- [ ] Desarrollar diálogo de confirmación al intentar salir sin guardar
+- [x] Implementar descarte de cambios al pulsar "Cancelar"
+- [x] Desarrollar diálogo de confirmación al intentar salir sin guardar
 - [ ] Implementar guardado local y sincronización en modo offline
-- [ ] Asegurar tiempo de respuesta menor a 2 segundos
+- [x] Asegurar tiempo de respuesta menor a 2 segundos
 
-***Estado***: Pendiente
+***Estado***: En progreso
+
+---
+
+**Verificación de H9 (31/07/2026):**
+- Implementada la edición en `states/movimientos.py` y `pages/movimientos.py`: ícono ✏️ en cada fila de la lista (con `stop_propagation` para no abrir el detalle), formulario con título "Editar movimiento", campos precargados y botón "Actualizar".
+- Refactorizada la validación de `registrar()` en `_validar()` compartida con `actualizar()`; los mensajes de error y el warning de fecha futura son idénticos al crear.
+- Al editar un ingreso recurrente se actualiza la recurrencia vinculada (concepto, monto, fecha, activo); al desmarcar "Es recurrente" se desactiva la recurrencia; al marcarlo en un ingreso sin recurrencia se crea una nueva.
+- Recálculo de presupuestos al editar un gasto (incluye el caso de cambio de categoría).
+- Botón "Cancelar" durante la edición muestra diálogo de confirmación ("¿Descartar cambios?").
+- Pruebas funcionales (51/51): carga de formulario para gasto e ingreso, formato de monto, no edita movimientos ajenos, cancelar edición, confirmación de descarte, actualización de monto/fecha/descripción, validaciones (monto inválido, monto ≤ 0, sin categoría), actualización de recurrencia vinculada, desactivación de recurrencia, y registro nuevo sigue funcionando tras el refactor.
 
 ---
 

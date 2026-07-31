@@ -330,7 +330,25 @@ def success_toast():
 
 def formulario():
     return rx.box(
-        rx.text("Nuevo movimiento", font_size="18px", font_weight="700", color=COLOR_TEXT, mb="16px"),
+        rx.flex(
+            rx.text(
+                rx.cond(
+                    MovimientoState.editando_id != 0,
+                    "Editar movimiento",
+                    "Nuevo movimiento",
+                ),
+                font_size="18px", font_weight="700", color=COLOR_TEXT, flex="1",
+            ),
+            rx.cond(
+                MovimientoState.editando_id != 0,
+                rx.text(
+                    "\u2716",
+                    font_size="16px", color=COLOR_TEXT_MUTED, cursor="pointer",
+                    on_click=MovimientoState.cancelar_edicion, aria_label="Salir de edición",
+                ),
+            ),
+            direction="row", align="center", width="100%", mb="16px",
+        ),
         rx.box(
             tipo_toggle(),
             success_toast(),
@@ -343,7 +361,7 @@ def formulario():
             recurrente_checkbox(),
             rx.flex(
                 rx.button("Cancelar",
-                    on_click=MovimientoState.reset_form,
+                    on_click=MovimientoState.pedir_confirmacion_cancelar,
                     height="44px", font_size="14px", font_weight="600",
                     flex="1", border_radius="10px", bg=COLOR_BG, color=COLOR_TEXT,
                     border=f"1px solid {COLOR_BORDER}", cursor="pointer",
@@ -358,12 +376,22 @@ def formulario():
                         border_radius="10px", bg=COLOR_PRIMARY, color="white", opacity=0.7,
                         cursor="not-allowed", disabled=True, aria_label="Guardando movimiento",
                     ),
-                    rx.button("Guardar",
-                        on_click=MovimientoState.registrar,
-                        flex="1", height="44px", font_size="14px", font_weight="600",
-                        border_radius="10px", bg=COLOR_PRIMARY, color="white",
-                        border="none", cursor="pointer",
-                        _hover={"bg": COLOR_PRIMARY_HOVER}, aria_label="Guardar movimiento",
+                    rx.cond(
+                        MovimientoState.editando_id != 0,
+                        rx.button("Actualizar",
+                            on_click=MovimientoState.actualizar,
+                            flex="1", height="44px", font_size="14px", font_weight="600",
+                            border_radius="10px", bg=COLOR_PRIMARY, color="white",
+                            border="none", cursor="pointer",
+                            _hover={"bg": COLOR_PRIMARY_HOVER}, aria_label="Actualizar movimiento",
+                        ),
+                        rx.button("Guardar",
+                            on_click=MovimientoState.registrar,
+                            flex="1", height="44px", font_size="14px", font_weight="600",
+                            border_radius="10px", bg=COLOR_PRIMARY, color="white",
+                            border="none", cursor="pointer",
+                            _hover={"bg": COLOR_PRIMARY_HOVER}, aria_label="Guardar movimiento",
+                        ),
                     ),
                 ),
                 gap="3", width="100%",
@@ -561,6 +589,14 @@ def item_movimiento(m):
                 rx.text(m["fecha"], font_size="12px", color=COLOR_TEXT_MUTED),
                 flex="1",
             ),
+            rx.box(
+                rx.text("\u270f\ufe0f", font_size="15px"),
+                padding="6px", border_radius="8px",
+                cursor="pointer",
+                _hover={"bg": f"{COLOR_PRIMARY}10"},
+                on_click=MovimientoState.abrir_edicion(m["id"]),
+                aria_label="Editar movimiento",
+            ),
             rx.text(
                 rx.cond(
                     m["tipo"] == "gasto",
@@ -755,6 +791,47 @@ def detalle_dialog():
     )
 
 
+def editar_confirmacion_dialog():
+    return rx.cond(
+        MovimientoState.mostrar_confirmar_cancelar,
+        rx.box(
+            rx.box(
+                rx.vstack(
+                    rx.text("\u270f\ufe0f", font_size="40px"),
+                    rx.text("Descartar cambios", font_size="20px", font_weight="700", color=COLOR_TEXT),
+                    rx.text(
+                        "Tienes cambios sin guardar. ¿Quieres descartarlos y salir de la edición?",
+                        font_size="14px", color=COLOR_TEXT_MUTED, text_align="center",
+                    ),
+                    rx.flex(
+                        rx.button("Seguir editando",
+                            on_click=MovimientoState.cancelar_confirmacion,
+                            width="50%", height="44px", font_size="14px", font_weight="600",
+                            border_radius="10px", bg=COLOR_BG, color=COLOR_TEXT,
+                            border=f"1px solid {COLOR_BORDER}", cursor="pointer",
+                            _hover={"bg": COLOR_BORDER}, aria_label="Seguir editando",
+                        ),
+                        rx.button("Descartar cambios",
+                            on_click=MovimientoState.cancelar_edicion,
+                            width="50%", height="44px", font_size="14px", font_weight="600",
+                            border_radius="10px", bg=COLOR_ERROR, color="white",
+                            border="none", cursor="pointer",
+                            _hover={"opacity": 0.9}, aria_label="Descartar cambios",
+                        ),
+                        gap="3", width="100%", mt="8px",
+                    ),
+                    spacing="3", width="100%", align="center",
+                ),
+                bg=COLOR_CARD, border_radius="16px", padding="32px",
+                width="100%", max_width="380px", box_shadow="0 20px 60px rgba(0,0,0,0.15)",
+            ),
+            position="fixed", top="0", left="0", width="100vw", height="100vh",
+            bg="rgba(0,0,0,0.4)", display="flex", align_items="center",
+            justify_content="center", z_index="1000",
+        ),
+    )
+
+
 def denied_access():
     return rx.center(
         rx.vstack(
@@ -782,6 +859,7 @@ def movimientos_page() -> rx.Component:
             sidebar(),
             logout_dialog(),
             detalle_dialog(),
+            editar_confirmacion_dialog(),
             rx.box(
                 rx.vstack(
                     rx.text("Movimientos", font_size="24px", font_weight="700", color=COLOR_TEXT),

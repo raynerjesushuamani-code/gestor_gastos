@@ -87,6 +87,9 @@ class MovimientoState(LoginState):
     mostrar_detalle: bool = False
     detalle_actual: dict = {}
 
+    editando_id: int = 0
+    mostrar_confirmar_cancelar: bool = False
+
     def _hoy(self) -> str:
         return date.today().strftime("%Y-%m-%d")
 
@@ -171,20 +174,11 @@ class MovimientoState(LoginState):
         self.es_recurrente = value
 
     def reset_form(self):
-        self.tipo = "gasto"
-        self.monto = ""
-        self.categoria_nombre = ""
-        self.concepto = ""
-        self.fecha = self._hoy()
-        self.descripcion = ""
-        self.es_recurrente = False
-        self.error_monto = ""
-        self.error_categoria = ""
-        self.error_concepto = ""
-        self.error_fecha = ""
+        self._reset_formulario()
+        self.editando_id = 0
+        self.mostrar_confirmar_cancelar = False
         self.loading = False
         self.success_message = ""
-        self.show_future_warning = False
 
     def load(self):
         self.success_message = ""
@@ -394,8 +388,7 @@ class MovimientoState(LoginState):
             "document.getElementById('formulario-movimiento')?.scrollIntoView({behavior:'smooth'})"
         )
 
-    def registrar(self):
-        self.success_message = ""
+    def _validar(self):
         self.error_monto = ""
         self.error_categoria = ""
         self.error_concepto = ""
@@ -403,49 +396,50 @@ class MovimientoState(LoginState):
 
         if not self.monto.strip():
             self.error_monto = "Ingresa un monto válido"
-            yield
-            return
+            return None
 
         try:
             monto_val = float(self.monto.replace(",", "."))
             if monto_val <= 0:
                 self.error_monto = "El monto debe ser mayor a 0"
-                yield
-                return
+                return None
         except ValueError:
             self.error_monto = "Ingresa un monto válido"
-            yield
-            return
+            return None
 
         if not self.fecha.strip():
             self.error_fecha = "Selecciona una fecha"
-            yield
-            return
+            return None
 
         if self.tipo == "gasto" and not self.categoria_nombre:
             self.error_categoria = "Selecciona una categoría"
-            yield
-            return
+            return None
 
         if self.tipo == "ingreso" and not self.concepto.strip():
             self.error_concepto = "Ingresa un concepto para este ingreso"
-            yield
-            return
+            return None
 
-        fecha_str = self.fecha
         try:
-            partes = fecha_str.split("-")
+            partes = self.fecha.split("-")
             fecha_date = date(int(partes[0]), int(partes[1]), int(partes[2]))
-            fecha_str = fecha_date.strftime("%Y-%m-%d")
         except (ValueError, IndexError):
             self.error_fecha = "Formato de fecha inválido"
-            yield
-            return
+            return None
 
         if fecha_date > date.today():
             self.show_future_warning = True
         else:
             self.show_future_warning = False
+
+        return monto_val, fecha_date.strftime("%Y-%m-%d")
+
+    def registrar(self):
+        self.success_message = ""
+        validacion = self._validar()
+        if validacion is None:
+            yield
+            return
+        monto_val, fecha_str = validacion
 
         self.loading = True
         yield
@@ -472,19 +466,7 @@ class MovimientoState(LoginState):
                 session.flush()
 
                 if self.tipo == "ingreso" and self.es_recurrente:
-                    recurrencia = Recurrencia(
-                        id_usuario=self.user_id,
-                        tipo="ingreso",
-                        concepto=self.concepto.strip(),
-                        monto=monto_val,
-                        fecha_inicio=fecha_str,
-                        dia_mes=1,
-                        activo=True,
-                        ultima_generacion=fecha_str,
-                    )
-                    session.add(recurrencia)
-                    session.flush()
-                    movimiento.id_recurrencia = recurrencia.id
+                    self._crear_recurrencia(session, movimiento, monto_val)
 
                 session.commit()
 
@@ -500,14 +482,8 @@ class MovimientoState(LoginState):
             else:
                 self.success_message = "Ingreso registrado correctamente"
 
-            self.monto = ""
-            self.categoria_nombre = ""
-            self.concepto = ""
-            self.descripcion = ""
-            self.es_recurrente = False
-            self.fecha = self._hoy()
+            self._reset_formulario()
             self.loading = False
-            self.show_future_warning = False
             yield
 
         except Exception:
@@ -516,6 +492,168 @@ class MovimientoState(LoginState):
                 self.error_monto = "Error de conexión. Verifica tu conexión e intenta de nuevo"
             else:
                 self.error_concepto = "Error de conexión. Verifica tu conexión e intenta de nuevo"
+            yield
+
+    def _crear_recurrencia(self, session, movimiento, monto_val):
+        recurrencia = Recurrencia(
+            id_usuario=self.user_id,
+            tipo="ingreso",
+            concepto=self.concepto.strip(),
+            monto=monto_val,
+            fecha_inicio=movimiento.fecha,
+            dia_mes=1,
+            activo=True,
+            ultima_generacion=movimiento.fecha,
+        )
+        session.add(recurrencia)
+        session.flush()
+        movimiento.id_recurrencia = recurrencia.id
+
+    def _desactivar_recurrencia(self, session, movimiento):
+        if movimiento.id_recurrencia:
+            recurrencia = session.get(Recurrencia, movimiento.id_recurrencia)
+            if recurrencia:
+                recurrencia.activo = False
+                session.add(recurrencia)
+            movimiento.id_recurrencia = None
+
+    def _reset_formulario(self):
+        self.tipo = "gasto"
+        self.monto = ""
+        self.categoria_nombre = ""
+        self.concepto = ""
+        self.fecha = self._hoy()
+        self.descripcion = ""
+        self.es_recurrente = False
+        self.error_monto = ""
+        self.error_categoria = ""
+        self.error_concepto = ""
+        self.error_fecha = ""
+        self.show_future_warning = False
+
+    @rx.event(stop_propagation=True)
+    def abrir_edicion(self, mov_id: int):
+        if not mov_id:
+            return
+        with rx.session() as session:
+            m = session.get(Movimiento, mov_id)
+            if not m or m.id_usuario != self.user_id:
+                return
+            cat_nombre = ""
+            if m.id_categoria:
+                cat = session.get(Categoria, m.id_categoria)
+                cat_nombre = cat.nombre if cat else ""
+            if m.tipo == "gasto":
+                self.concepto = ""
+                self.descripcion = m.concepto or ""
+            else:
+                self.concepto = m.concepto or ""
+                self.descripcion = ""
+            self.tipo = m.tipo
+            self.monto = f"{m.monto:.2f}".rstrip("0").rstrip(".")
+            self.categoria_nombre = cat_nombre
+            self.fecha = m.fecha
+            self.es_recurrente = bool(m.es_recurrente)
+            self.editando_id = m.id
+            self.success_message = ""
+            self.error_monto = ""
+            self.error_categoria = ""
+            self.error_concepto = ""
+            self.error_fecha = ""
+            self.show_future_warning = False
+            self.mostrar_detalle = False
+        return rx.call_script(
+            "document.getElementById('formulario-movimiento')?.scrollIntoView({behavior:'smooth'})"
+        )
+
+    def cancelar_edicion(self):
+        self.editando_id = 0
+        self.mostrar_confirmar_cancelar = False
+        self._reset_formulario()
+
+    def pedir_confirmacion_cancelar(self):
+        if self.editando_id:
+            self.mostrar_confirmar_cancelar = True
+        else:
+            self.reset_form()
+
+    def cancelar_confirmacion(self):
+        self.mostrar_confirmar_cancelar = False
+
+    def actualizar(self):
+        self.success_message = ""
+        validacion = self._validar()
+        if validacion is None:
+            yield
+            return
+        monto_val, fecha_str = validacion
+
+        self.loading = True
+        yield
+
+        try:
+            with rx.session() as session:
+                movimiento = session.get(Movimiento, self.editando_id)
+                if not movimiento or movimiento.id_usuario != self.user_id:
+                    self.error_monto = "Movimiento no encontrado"
+                    self.loading = False
+                    yield
+                    return
+
+                monto_original = movimiento.monto
+                cat_id_original = movimiento.id_categoria
+
+                cat_id = None
+                if self.tipo == "gasto" and self.categoria_nombre:
+                    cat = session.exec(
+                        select(Categoria).where(Categoria.nombre == self.categoria_nombre)
+                    ).first()
+                    cat_id = cat.id if cat else None
+
+                movimiento.tipo = self.tipo
+                movimiento.monto = monto_val
+                movimiento.id_categoria = cat_id if self.tipo == "gasto" else None
+                movimiento.concepto = (
+                    self.concepto.strip()
+                    if self.tipo == "ingreso"
+                    else (self.descripcion.strip() or None)
+                )
+                movimiento.fecha = fecha_str
+                movimiento.es_recurrente = self.es_recurrente if self.tipo == "ingreso" else False
+
+                if self.tipo == "ingreso" and self.es_recurrente:
+                    if movimiento.id_recurrencia:
+                        recurrencia = session.get(Recurrencia, movimiento.id_recurrencia)
+                        if recurrencia:
+                            recurrencia.concepto = self.concepto.strip()
+                            recurrencia.monto = monto_val
+                            recurrencia.fecha_inicio = fecha_str
+                            recurrencia.activo = True
+                            session.add(recurrencia)
+                    else:
+                        self._crear_recurrencia(session, movimiento, monto_val)
+                else:
+                    self._desactivar_recurrencia(session, movimiento)
+
+                session.add(movimiento)
+                session.commit()
+
+                if self.tipo == "gasto":
+                    self._verificar_presupuestos(session, monto_val, cat_id)
+                    if cat_id_original != cat_id:
+                        self._verificar_presupuestos(session, monto_original, cat_id_original)
+
+            self._recalcular_totales()
+            self._cargar_movimientos_recientes_sync()
+            self.cargar_movimientos_filtrados()
+            self.success_message = "Movimiento actualizado correctamente"
+            self.cancelar_edicion()
+            self.loading = False
+            yield
+
+        except Exception:
+            self.loading = False
+            self.error_monto = "Error de conexión. Verifica tu conexión e intenta de nuevo"
             yield
 
     def _cargar_movimientos_recientes_sync(self):
