@@ -1,6 +1,12 @@
 import reflex as rx
 
-from gestor_gastos.states.movimientos import MovimientoState, MESES
+from gestor_gastos.states.movimientos import (
+    MovimientoState,
+    MESES,
+    MESES_OPCIONES,
+    ANIOS_OPCIONES,
+    OPCIONES_ORDEN,
+)
 from gestor_gastos.components.styles import (
     COLOR_PRIMARY,
     COLOR_PRIMARY_HOVER,
@@ -365,54 +371,386 @@ def formulario():
             bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
             border_radius="12px", padding="24px",
         ),
+        id="formulario-movimiento",
     )
 
 
-def recent_movements():
+def total_card(titulo, valor, signo, color):
     return rx.box(
-        rx.text("Movimientos recientes", font_size="18px", font_weight="700", color=COLOR_TEXT, mb="16px"),
-        rx.cond(
-            MovimientoState.movimientos_recientes == [],
-            rx.box(
-                rx.text("Aún no has registrado movimientos", font_size="14px", color=COLOR_TEXT_MUTED, text_align="center", padding="40px 20px"),
-                bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
-                border_radius="12px", text_align="center",
+        rx.text(titulo, font_size="12px", font_weight="600", color=COLOR_TEXT_MUTED, mb="4px"),
+        rx.text(
+            f"{signo}S/ {valor:,.2f}",
+            font_size="20px", font_weight="700", color=color,
+        ),
+        flex="1", bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
+        border_radius="12px", padding="16px",
+    )
+
+
+def totales_filtrados():
+    return rx.flex(
+        total_card("Ingresos", MovimientoState.total_ingresos_filtrados, "+", COLOR_SECONDARY),
+        total_card("Gastos", MovimientoState.total_gastos_filtrados, "-", COLOR_ERROR),
+        rx.box(
+            rx.text("Saldo", font_size="12px", font_weight="600", color=COLOR_TEXT_MUTED, mb="4px"),
+            rx.text(
+                rx.cond(
+                    MovimientoState.saldo_filtrado >= 0,
+                    f"+S/ {MovimientoState.saldo_filtrado:,.2f}",
+                    f"-S/ {abs(MovimientoState.saldo_filtrado):,.2f}",
+                ),
+                font_size="20px", font_weight="700",
+                color=rx.cond(MovimientoState.saldo_filtrado >= 0, COLOR_SECONDARY, COLOR_ERROR),
+            ),
+            flex="1", bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
+            border_radius="12px", padding="16px",
+        ),
+        direction="row", gap="4", width="100%", mb="16px",
+    )
+
+
+def campo_filtro(titulo, children):
+    return rx.box(
+        rx.text(titulo, font_size="12px", font_weight="600", color=COLOR_TEXT_MUTED, mb="6px"),
+        children,
+        flex="1", min_width="140px",
+    )
+
+
+def tipo_filtro_button(label, value):
+    return rx.button(
+        label,
+        on_click=MovimientoState.set_filtro_tipo(value),
+        height="44px", font_size="13px", font_weight="600",
+        border_radius="8px",
+        bg=rx.cond(MovimientoState.filtro_tipo == value, COLOR_PRIMARY, COLOR_BG),
+        color=rx.cond(MovimientoState.filtro_tipo == value, "white", COLOR_TEXT),
+        border=f"1px solid {rx.cond(MovimientoState.filtro_tipo == value, COLOR_PRIMARY, COLOR_BORDER)}",
+        cursor="pointer",
+        _hover={"opacity": 0.9},
+    )
+
+
+def filtros_bar():
+    return rx.box(
+        rx.text("Filtros", font_size="16px", font_weight="700", color=COLOR_TEXT, mb="14px"),
+        rx.flex(
+            campo_filtro(
+                "Mes",
+                rx.select(
+                    items=MESES_OPCIONES,
+                    value=rx.cond(MovimientoState.filtro_mes == 0, "Todos los meses", rx.Var.create(MESES)[MovimientoState.filtro_mes]),
+                    on_change=MovimientoState.set_filtro_mes,
+                    width="100%", height="44px", font_size="13px",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none",
+                ),
+            ),
+            campo_filtro(
+                "Año",
+                rx.select(
+                    items=ANIOS_OPCIONES,
+                    value=rx.cond(MovimientoState.filtro_anio == 0, "Todos los años", str(MovimientoState.filtro_anio)),
+                    on_change=MovimientoState.set_filtro_anio,
+                    width="100%", height="44px", font_size="13px",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none",
+                ),
+            ),
+            campo_filtro(
+                "Tipo",
+                rx.flex(
+                    tipo_filtro_button("Todos", "todos"),
+                    tipo_filtro_button("Gastos", "gasto"),
+                    tipo_filtro_button("Ingresos", "ingreso"),
+                    direction="row", gap="2",
+                ),
+            ),
+            campo_filtro(
+                "Categoría",
+                rx.select(
+                    items=MovimientoState.categoria_filtro_opciones,
+                    value=MovimientoState.filtro_categoria,
+                    on_change=MovimientoState.set_filtro_categoria,
+                    width="100%", height="44px", font_size="13px",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none",
+                ),
+            ),
+            campo_filtro(
+                "Ordenar por",
+                rx.select(
+                    items=OPCIONES_ORDEN,
+                    value=MovimientoState.orden,
+                    on_change=MovimientoState.set_orden,
+                    width="100%", height="44px", font_size="13px",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none",
+                ),
+            ),
+            direction="row", gap="3", flex_wrap="wrap", width="100%",
+        ),
+        rx.flex(
+            rx.input(
+                value=MovimientoState.busqueda,
+                on_change=MovimientoState.set_busqueda,
+                type="text",
+                placeholder="🔍 Buscar por descripción o categoría",
+                flex="2", min_width="200px", height="44px", font_size="14px",
+                padding="0 14px",
+                border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none",
             ),
             rx.box(
-                rx.foreach(
-                    MovimientoState.movimientos_recientes,
-                    lambda m: rx.box(
-                        rx.flex(
-                            rx.text(
-                                rx.cond(m["tipo"] == "gasto", "🔴", "\U0001f7e2"),
-                                font_size="16px",
-                            ),
-                            rx.box(
-                                rx.text(
-                                    rx.cond(m["tipo"] == "gasto", m["categoria_nombre"], m["concepto"]),
-                                    font_size="14px", font_weight="500", color=COLOR_TEXT,
-                                ),
-                                rx.text(m["fecha"], font_size="12px", color=COLOR_TEXT_MUTED),
-                                flex="1",
-                            ),
-                            rx.text(
-                                rx.cond(
-                                    m["tipo"] == "gasto",
-                                    f"-S/ {m['monto']:,.2f}",
-                                    f"+S/ {m['monto']:,.2f}",
-                                ),
-                                font_size="15px", font_weight="600",
-                                color=rx.cond(m["tipo"] == "gasto", COLOR_ERROR, COLOR_SECONDARY),
-                            ),
-                            direction="row", align="center", gap="3",
-                            padding="14px 0",
-                            border_bottom=f"1px solid {COLOR_BORDER}",
-                        ),
+                rx.text("Desde", font_size="12px", font_weight="600", color=COLOR_TEXT_MUTED, mb="4px"),
+                rx.input(
+                    value=MovimientoState.filtro_desde,
+                    on_change=MovimientoState.set_filtro_desde,
+                    type="date",
+                    height="44px", font_size="13px", width="100%",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none", padding="0 10px",
+                ),
+            ),
+            rx.box(
+                rx.text("Hasta", font_size="12px", font_weight="600", color=COLOR_TEXT_MUTED, mb="4px"),
+                rx.input(
+                    value=MovimientoState.filtro_hasta,
+                    on_change=MovimientoState.set_filtro_hasta,
+                    type="date",
+                    height="44px", font_size="13px", width="100%",
+                    border=f"1.5px solid {COLOR_BORDER}", border_radius="10px",
+                    bg=COLOR_INPUT_BG, color=COLOR_TEXT, outline="none", padding="0 10px",
+                ),
+            ),
+            rx.button(
+                "Limpiar filtros",
+                on_click=MovimientoState.reset_filtros,
+                height="44px", font_size="13px", font_weight="600",
+                border_radius="10px", bg=COLOR_BG, color=COLOR_TEXT,
+                border=f"1px solid {COLOR_BORDER}", cursor="pointer",
+                _hover={"bg": COLOR_BORDER}, align_self="flex-end",
+            ),
+            direction="row", gap="3", flex_wrap="wrap", align_items="flex-end",
+            mt="14px", width="100%",
+        ),
+        bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
+        border_radius="12px", padding="20px", mb="16px",
+    )
+
+
+def item_movimiento(m):
+    return rx.box(
+        rx.flex(
+            rx.text(
+                rx.cond(m["tipo"] == "gasto", m["categoria_icono"], "\U0001f7e2"),
+                font_size="18px",
+            ),
+            rx.box(
+                rx.flex(
+                    rx.text(
+                        rx.cond(m["tipo"] == "gasto", m["categoria_nombre"], m["concepto"]),
+                        font_size="14px", font_weight="500", color=COLOR_TEXT,
                     ),
+                    rx.cond(
+                        m["es_recurrente"],
+                        rx.text("\U0001f501", font_size="13px", aria_label="Recurrente"),
+                    ),
+                    direction="row", align="center", gap="2",
+                ),
+                rx.text(m["fecha"], font_size="12px", color=COLOR_TEXT_MUTED),
+                flex="1",
+            ),
+            rx.text(
+                rx.cond(
+                    m["tipo"] == "gasto",
+                    f"-S/ {m['monto']:,.2f}",
+                    f"+S/ {m['monto']:,.2f}",
+                ),
+                font_size="15px", font_weight="600",
+                color=rx.cond(m["tipo"] == "gasto", COLOR_ERROR, COLOR_SECONDARY),
+            ),
+            direction="row", align="center", gap="3",
+            padding="14px 0",
+            border_bottom=f"1px solid {COLOR_BORDER}",
+        ),
+        on_click=MovimientoState.abrir_detalle(m["id"]),
+        cursor="pointer",
+        _hover={"bg": f"{COLOR_PRIMARY}04"},
+    )
+
+
+def estado_vacio():
+    return rx.box(
+        rx.vstack(
+            rx.text("\U0001f389", font_size="48px"),
+            rx.text("¡Todo en orden!", font_size="20px", font_weight="700", color=COLOR_TEXT),
+            rx.text(
+                "No hay movimientos que coincidan con este filtro. "
+                "¡Registra uno y empieza a organizar tus finanzas!",
+                font_size="14px", color=COLOR_TEXT_MUTED, text_align="center", max_width="360px",
+            ),
+            rx.button(
+                "+ Agregar movimiento",
+                on_click=MovimientoState.ir_al_formulario,
+                height="44px", font_size="14px", font_weight="600",
+                border_radius="10px", bg=COLOR_PRIMARY, color="white",
+                border="none", cursor="pointer",
+                _hover={"bg": COLOR_PRIMARY_HOVER},
+            ),
+            spacing="4", align="center",
+            padding="48px 20px", width="100%",
+        ),
+        bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
+        border_radius="12px", width="100%",
+    )
+
+
+def lista_movimientos():
+    return rx.box(
+        rx.text("Todos los movimientos", font_size="18px", font_weight="700", color=COLOR_TEXT, mb="16px"),
+        rx.cond(
+            MovimientoState.hay_movimientos_filtrados,
+            rx.box(
+                rx.foreach(
+                    MovimientoState.movimientos_filtrados,
+                    lambda m: item_movimiento(m),
                 ),
                 bg=COLOR_CARD, border=f"1px solid {COLOR_BORDER}",
                 border_radius="12px", padding="4px 20px",
             ),
+            estado_vacio(),
+        ),
+    )
+
+
+def cargar_mas_button():
+    return rx.cond(
+        MovimientoState.tiene_mas_filtrados,
+        rx.center(
+            rx.cond(
+                MovimientoState.cargando_mas,
+                rx.button(
+                    rx.spinner(color="white", thickness=2),
+                    "  Cargando...",
+                    height="44px", font_size="14px", font_weight="600",
+                    border_radius="10px", bg=COLOR_PRIMARY, color="white", opacity=0.7,
+                    cursor="not-allowed", disabled=True, aria_label="Cargando más movimientos",
+                ),
+                rx.button(
+                    "Cargar más",
+                    on_click=MovimientoState.cargar_mas_filtrados,
+                    height="44px", font_size="14px", font_weight="600",
+                    border_radius="10px", bg=COLOR_BG, color=COLOR_TEXT,
+                    border=f"1px solid {COLOR_BORDER}", cursor="pointer",
+                    _hover={"bg": COLOR_BORDER}, aria_label="Cargar más movimientos",
+                ),
+            ),
+            mt="16px",
+        ),
+    )
+
+
+def detalle_fila(label, children):
+    return rx.flex(
+        rx.text(label, font_size="13px", font_weight="600", color=COLOR_TEXT_MUTED, width="130px"),
+        rx.box(children, flex="1"),
+        direction="row", align="center", width="100%", gap="3",
+        padding="10px 0",
+        border_bottom=f"1px solid {COLOR_BORDER}",
+    )
+
+
+def detalle_dialog():
+    return rx.cond(
+        MovimientoState.mostrar_detalle,
+        rx.box(
+            rx.box(
+                rx.vstack(
+                    rx.flex(
+                        rx.text("Detalle del movimiento", font_size="20px", font_weight="700", color=COLOR_TEXT, flex="1"),
+                        rx.text("✕", font_size="18px", color=COLOR_TEXT_MUTED, cursor="pointer",
+                                on_click=MovimientoState.cerrar_detalle, aria_label="Cerrar detalle"),
+                        direction="row", align="center", width="100%",
+                    ),
+                    rx.flex(
+                        rx.text(MovimientoState.detalle_actual["categoria_icono"], font_size="36px"),
+                        rx.text(
+                            rx.cond(
+                                MovimientoState.detalle_actual["tipo"] == "gasto",
+                                "Gasto",
+                                "Ingreso",
+                            ),
+                            font_size="16px", font_weight="700",
+                            color=rx.cond(
+                                MovimientoState.detalle_actual["tipo"] == "gasto",
+                                COLOR_ERROR,
+                                COLOR_SECONDARY,
+                            ),
+                        ),
+                        direction="row", align="center", gap="3",
+                        padding="8px 0",
+                    ),
+                    detalle_fila(
+                        "Monto",
+                        rx.text(
+                            rx.cond(
+                                MovimientoState.detalle_actual["tipo"] == "gasto",
+                                f"-S/ {MovimientoState.detalle_actual['monto']:,.2f}",
+                                f"+S/ {MovimientoState.detalle_actual['monto']:,.2f}",
+                            ),
+                            font_size="18px", font_weight="700",
+                            color=rx.cond(
+                                MovimientoState.detalle_actual["tipo"] == "gasto",
+                                COLOR_ERROR,
+                                COLOR_SECONDARY,
+                            ),
+                        ),
+                    ),
+                    detalle_fila(
+                        "Fecha",
+                        rx.text(MovimientoState.detalle_actual["fecha"], font_size="14px", color=COLOR_TEXT),
+                    ),
+                    rx.cond(
+                        MovimientoState.detalle_actual["tipo"] == "gasto",
+                        detalle_fila(
+                            "Categoría",
+                            rx.text(
+                                rx.cond(
+                                    MovimientoState.detalle_actual["categoria_nombre"] != "",
+                                    MovimientoState.detalle_actual["categoria_nombre"],
+                                    "Sin categoría",
+                                ),
+                                font_size="14px", color=COLOR_TEXT,
+                            ),
+                        ),
+                    ),
+                    detalle_fila(
+                        "Concepto",
+                        rx.text(
+                            rx.cond(
+                                MovimientoState.detalle_actual["concepto"] != "",
+                                MovimientoState.detalle_actual["concepto"],
+                                "—",
+                            ),
+                            font_size="14px", color=COLOR_TEXT,
+                        ),
+                    ),
+                    rx.cond(
+                        MovimientoState.detalle_actual["es_recurrente"],
+                        detalle_fila(
+                            "Recurrente",
+                            rx.text("\U0001f501 Ingreso recurrente", font_size="14px", color=COLOR_SECONDARY),
+                        ),
+                    ),
+                    spacing="3", width="100%", align="stretch",
+                ),
+                bg=COLOR_CARD, border_radius="16px", padding="28px",
+                width="100%", max_width="440px", box_shadow="0 20px 60px rgba(0,0,0,0.15)",
+            ),
+            position="fixed", top="0", left="0", width="100vw", height="100vh",
+            bg="rgba(0,0,0,0.4)", display="flex", align_items="center",
+            justify_content="center", z_index="1000",
         ),
     )
 
@@ -443,12 +781,16 @@ def movimientos_page() -> rx.Component:
         rx.box(
             sidebar(),
             logout_dialog(),
+            detalle_dialog(),
             rx.box(
                 rx.vstack(
                     rx.text("Movimientos", font_size="24px", font_weight="700", color=COLOR_TEXT),
                     rx.text("Registra y administra tus gastos e ingresos", font_size="14px", color=COLOR_TEXT_MUTED, mb="8px"),
                     formulario(),
-                    recent_movements(),
+                    filtros_bar(),
+                    totales_filtrados(),
+                    lista_movimientos(),
+                    cargar_mas_button(),
                     spacing="6", width="100%",
                 ),
                 margin_left=SIDEBAR_WIDTH, padding="32px",
