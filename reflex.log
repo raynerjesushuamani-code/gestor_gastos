@@ -1,0 +1,18 @@
+Warning: Windows Subsystem for Linux (WSL) is recommended for improving initial
+install times.
+----------------------------- Starting Reflex App -----------------------------
+Warning: Unable to bind to :3000 due to: [WinError 10048] Solo se permite un 
+uso de cada dirección de socket (protocolo/dirección de red/puerto).
+Warning: Unable to bind to :3001 due to: [WinError 10048] Solo se permite un 
+uso de cada dirección de socket (protocolo/dirección de red/puerto).
+Info: The fullstack will run on port 3002.
+DeprecationWarning: reflex.Model has been deprecated in version 0.9.2. Directly
+use database ORM layer, like sqlalchemy or SQLModel. It will be completely 
+removed in 1.0.0. (<frozen abc>:106)
+Compiling: ---------------------------------------- 100% 29/28 0:00:00
+Creating Production Build:  ---------------------------------- 100% 4/4 0:00:05
+--------------------------------- App Running ---------------------------------
+App running at: http://0.0.0.0:3002/
+DeprecationWarning: reflex.Model has been deprecated in version 0.9.2. Directly
+use database ORM layer, like sqlalchemy or SQLModel. It will be completely 
+removed in 1.0.0. (<frozen abc>:106)

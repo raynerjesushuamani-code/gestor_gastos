@@ -7,6 +7,7 @@ from gestor_gastos.states.movimientos import (
     ANIOS_OPCIONES,
     OPCIONES_ORDEN,
 )
+from gestor_gastos.states.categorias import CategoriasState
 from gestor_gastos.components.styles import (
     COLOR_PRIMARY,
     COLOR_PRIMARY_HOVER,
@@ -64,7 +65,16 @@ def sidebar():
                 ),
                 sidebar_item("\U0001f4b8", "Movimientos", active=True),
                 sidebar_item("\U0001f4b0", "Presupuestos"),
-                sidebar_item("\U0001f4cb", "Categorías"),
+                rx.flex(
+                    rx.text("\U0001f4cb", font_size="20px"),
+                    rx.text("Categorías", font_size="14px"),
+                    direction="row", align="center", gap="3",
+                    padding="12px 20px", border_radius="10px",
+                    cursor="pointer",
+                    _hover={"bg": f"{COLOR_PRIMARY}08"},
+                    on_click=CategoriasState.ir_a_categorias,
+                    width="100%",
+                ),
                 width="100%",
                 padding="0 12px",
             ),
